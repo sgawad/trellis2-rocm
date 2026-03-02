@@ -310,8 +310,11 @@ def to_glb(
     roughness = np.clip(attrs[..., attr_layout['roughness']].cpu().numpy() * 255, 0, 255).astype(np.uint8)
     alpha = np.clip(attrs[..., attr_layout['alpha']].cpu().numpy() * 255, 0, 255).astype(np.uint8)
     # Use BLEND if any masked pixel has significant transparency (e.g. glass)
-    _alpha_min = int(alpha[mask].min()) if mask.any() else 255
-    alpha_mode = 'BLEND' if _alpha_min < 200 else 'OPAQUE'
+    _mask_np = mask.cpu().numpy() if hasattr(mask, 'cpu') else mask
+    _alpha_min = int(alpha[_mask_np].min()) if mask.any() else 255
+    alpha_mode = 'BLEND' if _alpha_min < 128 else 'OPAQUE'
+    if alpha_mode == 'BLEND':
+        alpha = np.clip(alpha, 80, 255)  # glass floor: min ~31% opaque so bowl is visible
     
     # Inpainting: fill gaps (dilation) to prevent black seams at UV boundaries
     mask_inv = (~mask).astype(np.uint8)

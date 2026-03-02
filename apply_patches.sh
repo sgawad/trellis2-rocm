@@ -166,15 +166,18 @@ t = p.read_text()
 OLD = "    alpha_mode = 'OPAQUE'"
 NEW = (
     "    # Use BLEND if any masked pixel has significant transparency (e.g. glass bowl)\n"
-    "    _alpha_min = int(alpha[mask].min()) if mask.any() else 255\n"
-    "    alpha_mode = 'BLEND' if _alpha_min < 200 else 'OPAQUE'"
+    "    _mask_np = mask.cpu().numpy() if hasattr(mask, 'cpu') else mask\n"
+    "    _alpha_min = int(alpha[_mask_np].min()) if mask.any() else 255\n"
+    "    alpha_mode = 'BLEND' if _alpha_min < 128 else 'OPAQUE'\n"
+    "    if alpha_mode == 'BLEND':\n"
+    "        alpha = np.clip(alpha, 80, 255)  # glass floor: min ~31% opaque so bowl is visible"
 )
 
 if NEW in t:
     print("SKIP: alpha_mode auto-detection already applied")
 elif OLD in t:
     p.write_text(t.replace(OLD, NEW, 1))
-    print("PATCHED: alpha_mode OPAQUE → auto-detect BLEND")
+    print("PATCHED: alpha_mode OPAQUE → auto-detect BLEND with alpha floor")
 else:
     print("WARNING: alpha_mode line not found — may already be patched")
 PYEOF
