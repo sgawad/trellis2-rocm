@@ -1,0 +1,6 @@
+# Keep shell scripts and Python files with LF (they run in WSL/Linux)
+*.sh    text eol=lf
+*.py    text eol=lf
+
+# Windows-native files can use CRLF
+*.md    text eol=lf

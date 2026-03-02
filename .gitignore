@@ -1,0 +1,16 @@
+# Junk / accidents
+nul
+{scripts,patches,docs}
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Backups created by patch scripts
+*.bak
+*.bak_*
+
+# OS
+.DS_Store
+Thumbs.db
